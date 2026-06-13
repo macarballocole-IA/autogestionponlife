@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGestión Ponglife</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0b0e;
+    --surface: #13151a;
+    --surface2: #1c1f26;
+    --surface3: #252830;
+    --border: #2a2d36;
+    --border2: #343840;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56,189,248,.14);
+    --text: #eef0f4;
+    --text2: #c8cdd8;
+    --text3: #8b91a0;
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,.12);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,.12);
+    --purple: #8b5cf6;
+    --purple-bg: rgba(139,92,246,.12);
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --r: 10px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; position: relative;
+    background: linear-gradient(105deg, #050d1a 0%, #071325 55%, #050f1c 100%);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(56,189,248,.12);
+    box-shadow: 0 4px 40px rgba(0,0,0,.65), 0 0 0 0.5px rgba(56,189,248,.08) inset;
+    position: sticky; top: 0; z-index: 200;
+    min-height: 76px;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand-accent-bar {
+    width: 2px; height: 42px; flex-shrink: 0; border-radius: 2px;
+    background: linear-gradient(180deg, rgba(56,189,248,.15), rgba(56,189,248,.7) 40%, rgba(132,204,22,.7) 70%, rgba(132,204,22,.1));
+  }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; }
+  .brand-logo {
+    height: 58px; width: auto; flex-shrink: 0;
+    display: flex; align-items: center;
+    filter: drop-shadow(0 0 10px rgba(56,189,248,.38)) drop-shadow(0 2px 12px rgba(0,0,0,.6));
+    transition: filter .3s ease;
+  }
+  .brand-logo:hover { filter: drop-shadow(0 0 18px rgba(56,189,248,.6)) drop-shadow(0 0 30px rgba(132,204,22,.25)); }
+  .brand-logo img { height: 58px; width: auto; display: block; }
+  .brand-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #c8e8ff, #38bdf8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-sub { font-size: 10px; color: rgba(56,189,248,.45); letter-spacing: .9px; text-transform: uppercase; font-weight: 500; }
+
+  .admin-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 8px 18px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 13px; font-weight: 600;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: all .2s;
+    letter-spacing: .1px;
+  }
+  .admin-btn:hover { border-color: var(--accent); color: var(--text); background: var(--surface3); }
+  .admin-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 16px var(--accent-glow); }
+  .admin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+  /* ─── MAIN ─── */
+  .main-wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* ─── ADMIN PANEL ─── */
+  .admin-panel { display: none; margin-bottom: 28px; }
+  .admin-panel.active { display: block; }
+  .admin-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .admin-stats {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 16px 18px;
+  }
+  .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--text3); margin-bottom: 8px; }
+  .stat-val { font-size: 26px; font-weight: 800; font-family: 'Space Grotesk', sans-serif; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .admin-table-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); overflow: hidden; margin-bottom: 24px;
+  }
+  .admin-table-head { padding: 13px 18px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 9px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--text3); background: var(--surface2); border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .badge-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+  .badge-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .badge-status.ok { color: var(--green); } .badge-status.ok::before { background: var(--green); }
+  .badge-status.pend { color: var(--yellow); } .badge-status.pend::before { background: var(--yellow); }
+  .badge-status.canc { color: var(--red); } .badge-status.canc::before { background: var(--red); }
+  .divider { height: 1px; background: var(--border); margin: 8px 0 28px; }
+
+  /* ─── TABS ─── */
+  .tabs-nav {
+    display: flex; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-xl); padding: 5px;
+    margin-bottom: 28px;
+  }
+  .tab-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 12px; border-radius: 13px; border: none;
+    background: transparent; color: var(--text2);
+    cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px; font-weight: 600; transition: all .2s;
+    text-align: center; line-height: 1.3;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active { background: linear-gradient(135deg,#38bdf8,#84cc16); color: #fff; box-shadow: 0 4px 14px rgba(56,189,248,.3); }
+  .tab-icon { font-size: 16px; }
+
+  /* ─── PANELS ─── */
+  .panel { display: none; animation: fadeIn .2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px; font-weight: 700;
+    letter-spacing: -.4px; margin-bottom: 4px;
+  }
+  .section-desc { color: var(--text2); font-size: 13px; margin-bottom: 24px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 20px;
+  }
+  .card-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--text3); margin-bottom: 14px;
+  }
+
+  /* ─── TURNOS ─── */
+  .schedule-grid { display: grid; grid-template-columns: 275px 1fr; gap: 20px; }
+
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-month { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; }
+  .cal-nav { display: flex; gap: 5px; }
+  .cal-nav button {
+    width: 28px; height: 28px; border: 1px solid var(--border2);
+    background: var(--surface2); color: var(--text2); border-radius: 7px;
+    cursor: pointer; font-size: 14px; transition: all .15s;
+  }
+  .cal-nav button:hover { background: var(--surface3); color: var(--text); border-color: var(--accent); }
+  .cal-days-labels {
+    display: grid; grid-template-columns: repeat(7,1fr);
+    text-align: center; font-size: 10px; color: var(--text3);
+    margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .cal-day {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 7px; font-size: 12px; cursor: pointer; transition: all .15s;
+    color: var(--text2); position: relative; font-weight: 500;
+  }
+  .cal-day:hover { background: var(--surface2); color: var(--text); }
+  .cal-day.today { color: var(--accent); font-weight: 800; }
+  .cal-day.selected { background: linear-gradient(135deg,#38bdf8,#84cc16); color: #fff; font-weight: 700; }
+  .cal-day.has-slots::after {
+    content: ''; position: absolute; bottom: 3px;
+    width: 4px; height: 4px; border-radius: 50%; background: var(--green);
+  }
+  .cal-day.empty { pointer-events: none; }
+
+  .date-pill {
+    font-size: 12px; color: var(--text2); margin-bottom: 14px;
+    padding: 9px 12px; background: var(--surface2);
+    border-radius: var(--r); border-left: 3px solid var(--accent);
+    font-weight: 500;
+  }
+  .slots-list { display: flex; flex-direction: column; gap: 8px; }
+  .slot-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--r);
+    transition: all .2s;
+  }
+  .slot-item.clickable { cursor: pointer; }
+  .slot-item.clickable:hover { border-color: var(--accent); background: var(--surface3); }
+  .slot-item.slot-selected { border-color: var(--accent); background: var(--accent-glow); }
+  .slot-time { font-weight: 700; font-size: 14px; font-family: 'Space Grotesk', sans-serif; }
+  .slot-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .slot-badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--green-bg); color: var(--green); }
+  .badge-few { background: rgba(245,158,11,.12); color: var(--yellow); }
+  .badge-full { background: rgba(239,68,68,.12); color: var(--red); }
+
+  .btn-primary {
+    width: 100%; padding: 13px; margin-top: 12px;
+    background: linear-gradient(135deg,#38bdf8,#84cc16);
+    color: #fff; border: none; border-radius: var(--r);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: all .2s; letter-spacing: .1px;
+    box-shadow: 0 4px 14px rgba(56,189,248,.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(56,189,248,.35); }
+  .btn-primary:disabled { background: var(--surface3); color: var(--text3); cursor: not-allowed; box-shadow: none; transform: none; }
+
+  .slots-counter {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 13px; background: var(--accent-glow);
+    border: 1px solid rgba(56,189,248,.3); border-radius: var(--r);
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .slots-counter span { color: var(--text2); font-weight: 400; font-size: 12px; }
+  .clear-sel { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 12px; font-family: 'Plus Jakarta Sans', sans-serif; padding: 2px 6px; border-radius: 5px; transition: color .15s; }
+  .clear-sel:hover { color: var(--red); }
+
+  /* ─── CURSOS ─── */
+  /* Afiliado toggle arriba */
+  .afiliado-selector {
+    display: flex; gap: 10px; margin-bottom: 24px;
+  }
+  .afil-opt {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 16px; border-radius: var(--r-lg);
+    border: 2px solid var(--border); background: var(--surface);
+    cursor: pointer; transition: all .2s; font-weight: 600; font-size: 14px;
+  }
+  .afil-opt:hover { border-color: var(--border2); background: var(--surface2); }
+  .afil-opt.afil-active {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .afil-opt-icon { font-size: 20px; }
+  .afil-opt-label { display: flex; flex-direction: column; gap: 1px; }
+  .afil-opt-title { font-weight: 700; font-size: 14px; }
+  .afil-opt-sub { font-size: 11px; color: var(--text3); font-weight: 400; }
+  .afil-opt.afil-active .afil-opt-sub { color: var(--accent); opacity: .8; }
+
+  .cursos-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .curso-card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--r-lg); padding: 18px;
+    cursor: pointer; transition: all .2s; position: relative;
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .curso-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .curso-card.curso-sel { border-color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 0 1px var(--accent); }
+
+  .curso-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .7px; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .tag-g { background: var(--green-bg); color: var(--green); }
+  .tag-b { background: var(--blue-bg); color: var(--blue); }
+  .tag-p { background: var(--purple-bg); color: var(--purple); }
+  .tag-o { background: var(--accent-glow); color: var(--accent); }
+
+  .curso-icon { font-size: 32px; margin-bottom: 8px; }
+  .curso-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 5px; line-height: 1.3; }
+  .curso-desc { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; min-height: 50px; }
+
+  .precio-display {
+    background: var(--surface2); border-radius: var(--r); padding: 10px 12px; margin-bottom: 10px;
+    min-height: 72px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .precio-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text2); margin-bottom: 3px; }
+  .precio-row:last-child { margin-bottom: 0; }
+  .precio-val { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--text); }
+  .precio-val.activo { color: var(--accent); font-size: 17px; }
+  .precio-val.descuento { color: var(--green); }
+  .precio-unico { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+  .precio-nota { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .no-desc-badge {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px;
+    background: rgba(239,68,68,.12); color: var(--red); border-radius: 20px; margin-left: 6px;
+  }
+
+  .curso-horarios { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; flex: 1; }
+  .horarios-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text3); margin-bottom: 6px; }
+  .sede-block { margin-bottom: 8px; }
+  .sede-name { font-size: 11px; font-weight: 700; color: var(--text2); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+  .horario-item { font-size: 11px; color: var(--text3); display: flex; align-items: flex-start; gap: 5px; margin-bottom: 3px; line-height: 1.4; }
+  .horario-item span { color: var(--accent); flex-shrink: 0; }
+
+  .include-list { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .include-item { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .include-item::before { content: '✓'; color: var(--green); font-weight: 800; flex-shrink: 0; }
+
+  .curso-check {
+    position: absolute; top: 12px; right: 12px;
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; transition: all .2s;
+  }
+  .curso-sel .curso-check { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Resumen precio dinámico */
+  .precio-resumen {
+    background: linear-gradient(135deg, rgba(56,189,248,.08), rgba(132,204,22,.04));
+    border: 1px solid rgba(56,189,248,.2);
+    border-radius: var(--r-lg); padding: 18px 20px; margin-bottom: 20px;
+  }
+  .resumen-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--text3); margin-bottom: 12px; }
+  .resumen-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .resumen-total { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; border-top: 1px solid rgba(56,189,248,.2); padding-top: 12px; margin-top: 8px; font-family: 'Space Grotesk', sans-serif; }
+  .total-val { color: var(--accent); }
+
+  /* Formulario */
+  .form-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px; }
+  .form-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text3); }
+  input, select, textarea {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    padding: 10px 12px; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px; transition: border .2s; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); background: var(--surface3); }
+  select option { background: #1c1f26; }
+
+  .btn-submit {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg,#38bdf8,#84cc16);
+    color: #fff; border: none; border-radius: var(--r);
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: all .2s; box-shadow: 0 4px 20px rgba(56,189,248,.3);
+  }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 26px rgba(56,189,248,.4); }
+  .btn-submit.purple {
+    background: linear-gradient(135deg,#8b5cf6,#7c3aed);
+    box-shadow: 0 4px 20px rgba(139,92,246,.3);
+  }
+  .btn-submit.purple:hover { box-shadow: 0 6px 26px rgba(139,92,246,.4); }
+
+  /* ─── MEMBRESÍA ─── */
+  .mem-hero {
+    background: linear-gradient(135deg, rgba(139,92,246,.1), rgba(139,92,246,.04));
+    border: 1px solid rgba(139,92,246,.2);
+    border-radius: var(--r-xl); padding: 28px 32px;
+    text-align: center; margin-bottom: 24px;
+  }
+  .mem-hero-icon { font-size: 48px; margin-bottom: 10px; }
+  .mem-hero h2 { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .mem-hero p { color: var(--text2); font-size: 13px; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+  .mem-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .mem-card {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--r-lg); padding: 22px; cursor: pointer;
+    transition: all .2s; position: relative;
+  }
+  .mem-card:hover { border-color: var(--purple); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,92,246,.15); }
+  .mem-card.mem-sel { border-color: var(--purple); background: var(--purple-bg); box-shadow: 0 0 0 1px var(--purple); }
+  .mem-badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+  .badge-inter { background: var(--blue-bg); color: var(--blue); }
+  .badge-alta { background: var(--purple-bg); color: var(--purple); }
+  .mem-name { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .mem-desc { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+  .mem-price { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; color: var(--purple); }
+  .mem-price-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .mem-check {
+    position: absolute; top: 14px; right: 14px;
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; transition: all .2s;
+  }
+  .mem-sel .mem-check { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  .beneficios-title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .beneficios-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .benef-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); font-size: 12px; color: var(--text2); line-height: 1.4;
+    transition: border-color .2s;
+  }
+  .benef-item:hover { border-color: var(--border2); }
+  .benef-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  .nota-box {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px; background: rgba(56,189,248,.06);
+    border: 1px solid rgba(56,189,248,.2); border-radius: var(--r);
+    font-size: 12px; color: var(--text2); margin-bottom: 22px;
+  }
+  .nota-box strong { color: var(--accent); }
+
+  .mem-resumen {
+    background: linear-gradient(135deg, rgba(139,92,246,.08), rgba(139,92,246,.03));
+    border: 1px solid rgba(139,92,246,.2);
+    border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 18px;
+  }
+  .mem-resumen .resumen-row { font-size: 13px; color: var(--text2); }
+  .mem-resumen .resumen-total { border-top-color: rgba(139,92,246,.2); }
+  .mem-resumen .total-val { color: var(--purple); }
+
+  /* Success */
+  .success-wrap { display: none; text-align: center; padding: 50px 24px; }
+  .success-wrap.show { display: block; }
+  .espera-pago { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 28px 24px; text-align: center; margin-top: 20px; }
+  .espera-pago.show { display: block; }
+  .espera-icon { font-size: 44px; margin-bottom: 12px; }
+  .espera-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .espera-desc { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; max-width: 400px; margin-left: auto; margin-right: auto; }
+  .espera-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-confirmar-pago { padding: 13px 28px; background: linear-gradient(135deg,#38bdf8,#84cc16); color: #fff; border: none; border-radius: var(--r); font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; transition: all .2s; }
+  .btn-confirmar-pago:hover { transform: translateY(-1px); }
+  .btn-reintentar { padding: 13px 20px; background: var(--surface2); border: 1px solid var(--border2); color: var(--text2); border-radius: var(--r); font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; transition: all .2s; }
+  .btn-reintentar:hover { border-color: var(--accent); color: var(--accent); }
+  .success-icon { font-size: 58px; margin-bottom: 14px; }
+  .success-title { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .success-desc { color: var(--text2); font-size: 14px; max-width: 400px; margin: 0 auto; line-height: 1.6; }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .schedule-grid { grid-template-columns: 1fr; }
+    .tabs-nav { flex-direction: column; }
+    .tab-btn { justify-content: flex-start; }
+    .cursos-grid { grid-template-columns: 1fr; }
+    .mem-opciones { grid-template-columns: 1fr; }
+    .beneficios-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .afiliado-selector { flex-direction: column; }
+  }
+
+  /* ─── TURNOS EXTRA ─── */
+  .turno-aviso {
+    display:flex;align-items:flex-start;gap:12px;
+    padding:13px 16px;background:rgba(245,158,11,.08);
+    border:1px solid rgba(245,158,11,.25);border-radius:var(--r);
+    font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5;
+  }
+  .turno-aviso strong{color:var(--yellow);}
+  .turno-config{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:20px;display:flex;flex-direction:column;gap:16px;}
+  .turno-config-row{display:flex;flex-direction:column;gap:8px;}
+  .tconfig-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);}
+  .tconfig-opts{display:flex;gap:8px;}
+  .tconfig-opt{
+    flex:1;display:flex;align-items:center;gap:10px;
+    padding:11px 14px;border-radius:var(--r);border:1.5px solid var(--border);
+    background:var(--surface2);cursor:pointer;transition:all .2s;
+  }
+  .tconfig-opt:hover{border-color:var(--border2);}
+  .tconfig-opt.active{border-color:var(--accent);background:var(--accent-glow);}
+  .tco-icon{font-size:20px;flex-shrink:0;}
+  .tco-name{font-size:13px;font-weight:700;}
+  .tco-price{font-size:11px;color:var(--text3);margin-top:1px;}
+  .tconfig-opt.active .tco-price{color:var(--accent);}
+  .horas-selector{display:flex;align-items:center;gap:10px;}
+  .hora-btn{
+    width:32px;height:32px;border-radius:8px;
+    border:1.5px solid var(--border2);background:var(--surface2);
+    color:var(--text);font-size:18px;font-weight:700;
+    cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .hora-btn:hover{border-color:var(--accent);color:var(--accent);}
+  #horasVal{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;min-width:28px;text-align:center;}
+  .hora-label{font-size:13px;color:var(--text2);}
+  .hora-total{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--accent);margin-left:6px;}
+  .turno-horarios-info{background:var(--surface2);border-radius:var(--r);padding:10px 12px;margin-bottom:14px;}
+  .th-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);margin-bottom:4px;}
+  .th-row:last-child{margin-bottom:0;}
+  .th-icon{flex-shrink:0;}
+  .pago-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;margin-top:20px;}
+  .pago-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .pago-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;}
+  .pago-back{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:7px 14px;border-radius:var(--r);cursor:pointer;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+  .pago-back:hover{border-color:var(--accent);color:var(--text);}
+  .pago-body{background:var(--surface2);border-radius:var(--r);padding:14px 16px;margin-bottom:20px;}
+  .pago-row{display:flex;justify-content:space-between;align-items:flex-start;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);color:var(--text2);}
+  .pago-row:last-child{border-bottom:none;}
+  .pago-row span:last-child{font-weight:600;color:var(--text);text-align:right;max-width:60%;}
+  .pago-total{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;font-family:'Space Grotesk',sans-serif;margin-top:12px;padding-top:12px;border-top:2px solid var(--border2);}
+
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo"><img src="data:image/png;base64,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" alt="PongLife"></div>
+    <div class="brand-accent-bar"></div>
+    <div class="brand-text">
+      <div class="brand-name">AutoGestión</div>
+      <div class="brand-sub">Club de Tenis de Mesa</div>
+    </div>
+  </div>
+  <button class="admin-btn" id="adminToggle" onclick="toggleAdmin()">
+    <div class="admin-dot"></div>
+    Panel Admin
+  </button>
+</header>
+
+<div class="main-wrap">
+
+  <!-- ADMIN -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-title">⚙️ Panel de Administración</div>
+
+    <!-- CONTROL TURNOS -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin-bottom:10px;">🎛️ Control de disponibilidad</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);">
+        <div>
+          <div style="font-size:14px;font-weight:700;" id="turnosToggleLabel">🟢 Reservas de turno habilitadas</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">Los usuarios pueden ver el calendario y reservar turnos</div>
+        </div>
+        <label style="position:relative;width:52px;height:28px;flex-shrink:0;cursor:pointer;">
+          <input type="checkbox" id="turnosToggleInput" checked onchange="toggleTurnos(this.checked)" style="opacity:0;width:0;height:0;">
+          <span id="turnosSlider" style="position:absolute;inset:0;background:var(--green);border-radius:28px;transition:.3s;">
+            <span id="turnosThumb" style="position:absolute;height:20px;width:20px;left:27px;bottom:4px;background:#fff;border-radius:50%;transition:.3s;"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+      <div class="stat-card"><div class="stat-label">Turnos hoy</div><div class="stat-val" style="color:var(--blue)">8</div><div class="stat-sub">3 disponibles</div></div>
+      <div class="stat-card"><div class="stat-label">Inscripciones</div><div class="stat-val" style="color:var(--green)">24</div><div class="stat-sub">Este mes</div></div>
+      <div class="stat-card"><div class="stat-label">Membresías</div><div class="stat-val" style="color:var(--purple)">47</div><div class="stat-sub">Afiliados activos</div></div>
+      <div class="stat-card"><div class="stat-label">Recaudación</div><div class="stat-val" style="color:var(--accent)">$4.2M</div><div class="stat-sub">COP este mes</div></div>
+    </div>
+    <div class="admin-table-wrap">
+      <div class="admin-table-head">📋 Últimas inscripciones</div>
+      <table>
+        <thead><tr><th>Nombre</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Mariana Torres</td><td>Curso grupal básico</td><td>10 jun 2026</td><td><span class="badge-status ok">Confirmado</span></td><td>$160.000</td></tr>
+          <tr><td>Alejandro Ruiz</td><td>Membresía gama alta</td><td>9 jun 2026</td><td><span class="badge-status ok">Confirmado</span></td><td>$190.000</td></tr>
+          <tr><td>Valentina López</td><td>Semipersonalizado</td><td>9 jun 2026</td><td><span class="badge-status pend">Pendiente</span></td><td>$168.000</td></tr>
+          <tr><td>Carlos Medina</td><td>Práctica libre</td><td>8 jun 2026</td><td><span class="badge-status ok">Confirmado</span></td><td>—</td></tr>
+          <tr><td>Sofía Ramírez</td><td>Entrenamiento avanzado</td><td>7 jun 2026</td><td><span class="badge-status canc">Cancelado</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="divider"></div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('turnos',this)">
+      <span class="tab-icon">📅</span> Gestión de Turnos para Práctica Libre
+    </button>
+    <button class="tab-btn" onclick="switchTab('cursos',this)">
+      <span class="tab-icon">🏓</span> Inscripción a Cursos de Formación
+    </button>
+    <button class="tab-btn" onclick="switchTab('membresia',this)">
+      <span class="tab-icon">🏅</span> Inscripción a Membresía anual
+    </button>
+    <button class="tab-btn" onclick="switchTab('pongterapia',this)">
+      <span class="tab-icon">🧠</span> Inscripción a PongTerapia
+    </button>
+  </nav>
+
+  <!-- ══ PANEL TURNOS ══ -->
+  <div class="panel active" id="panel-turnos">
+    <div class="section-title">📅 Gestión de Turnos para Práctica Libre</div>
+    <div class="section-desc">Reservá tu espacio en la mesa con anticipación. Sin reserva previa no se garantiza disponibilidad.</div>
+
+    <!-- AVISO -->
+    <div class="turno-aviso">
+      <span style="font-size:18px;">⚠️</span>
+      <div><strong>Reserva obligatoria</strong> — La práctica libre y el robot funcionan únicamente con reserva previa en la Sede 7 de Agosto.</div>
+    </div>
+
+    <!-- BANNER CERRADO (solo admin) -->
+    <div id="turnosBloqueadoBanner" style="display:none;align-items:flex-start;gap:12px;padding:18px 20px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:var(--r-lg);margin-bottom:20px;">
+      <span style="font-size:22px;flex-shrink:0;">🔒</span>
+      <div><strong style="color:var(--red);">Reservas deshabilitadas temporalmente</strong> — El calendario de turnos está cerrado en este momento. Intentá más tarde.</div>
+    </div>
+
+    <!-- SELECTOR TIPO + AFILIACIÓN -->
+    <div id="calendar-view">
+      <div class="turno-config">
+        <div class="turno-config-row">
+          <div class="tconfig-label">¿Qué querés reservar?</div>
+          <div class="tconfig-opts" id="tipoOpts">
+            <div class="tconfig-opt active" id="tipo-libre" onclick="setTipo('libre')">
+              <span class="tco-icon">🏓</span>
+              <div>
+                <div class="tco-name">Práctica Libre</div>
+                <div class="tco-price" id="price-libre">$13.000/hora</div>
+              </div>
+            </div>
+            <div class="tconfig-opt" id="tipo-robot" onclick="setTipo('robot')">
+              <span class="tco-icon">🤖</span>
+              <div>
+                <div class="tco-name">Robot de Entrenamiento</div>
+                <div class="tco-price" id="price-robot">$20.000/hora</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="turno-config-row">
+          <div class="tconfig-label">¿Sos afiliado/a?</div>
+          <div class="tconfig-opts">
+            <div class="tconfig-opt active" id="tafil-no" onclick="setTAfiliado(false)">
+              <span class="tco-icon">👤</span>
+              <div><div class="tco-name">No afiliado/a</div><div class="tco-price">Precio regular</div></div>
+            </div>
+            <div class="tconfig-opt" id="tafil-si" onclick="setTAfiliado(true)">
+              <span class="tco-icon">🏅</span>
+              <div><div class="tco-name">Afiliado/a</div><div class="tco-price">Tarifa preferencial</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="turno-config-row">
+          <div class="tconfig-label">Cantidad de horas</div>
+          <div class="horas-selector">
+            <button class="hora-btn" onclick="changeHoras(-1)">−</button>
+            <span id="horasVal">1</span>
+            <button class="hora-btn" onclick="changeHoras(1)">+</button>
+            <span class="hora-label">hora(s)</span>
+            <span class="hora-total" id="horaTotalLabel">= $13.000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="schedule-grid">
+        <div class="card">
+          <div class="card-label">Seleccionar fecha</div>
+          <div class="turno-horarios-info">
+            <div class="th-row"><span class="th-icon">📍</span><strong>Sede 7 de Agosto</strong></div>
+            <div class="th-row"><span class="th-icon">🏓</span>Lun–Vie: 2:00 – 7:30 p.m.</div>
+            <div class="th-row"><span class="th-icon">🏓</span>Sábados: 8:00 a.m. – 5:00 p.m.</div>
+            <div class="th-row"><span class="th-icon">🏓</span>Domingos: 9:00 a.m. – 2:00 p.m.</div>
+          </div>
+          <div class="cal-header">
+            <span class="cal-month" id="calMonth"></span>
+            <div class="cal-nav">
+              <button onclick="prevMonth()">‹</button>
+              <button onclick="nextMonth()">›</button>
+            </div>
+          </div>
+          <div class="cal-days-labels"><span>Do</span><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span></div>
+          <div class="cal-days" id="calDays"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Horarios disponibles</div>
+          <div class="date-pill" id="datePill">📅 Seleccioná una fecha en el calendario</div>
+          <div class="slots-list" id="slotsList">
+            <div style="color:var(--text3);font-size:13px;padding:6px 0;">Elegí una fecha para ver los turnos.</div>
+          </div>
+          <div class="slots-counter" id="slotsCounter" style="display:none;">
+            <div>✅ <strong id="selCount">0</strong> turno(s) seleccionado(s) <span>podés elegir varios</span></div>
+            <button class="clear-sel" onclick="clearSlots()">✕ Limpiar</button>
+          </div>
+          <button class="btn-primary" id="reserveBtn" disabled onclick="irAPagar()">Ver resumen y pagar →</button>
+        </div>
+      </div>
+    </div><!-- /calendar-view -->
+
+    <!-- PANEL DE PAGO -->
+    <div id="pagoPanelWrap" style="display:none;">
+      <div class="pago-panel">
+        <div class="pago-header">
+          <div class="pago-title">💳 Resumen de reserva</div>
+          <button class="pago-back" onclick="volverDesdePago()">← Volver</button>
+        </div>
+        <div class="pago-body">
+          <div class="pago-row"><span>Tipo</span><span id="p-tipo">—</span></div>
+          <div class="pago-row"><span>Condición</span><span id="p-condicion">—</span></div>
+          <div class="pago-row"><span>Fecha</span><span id="p-fecha">—</span></div>
+          <div class="pago-row"><span>Turno(s)</span><span id="p-turnos">—</span></div>
+          <div class="pago-row"><span>Horas por turno</span><span id="p-horas">—</span></div>
+          <div class="pago-row"><span>Precio por hora</span><span id="p-precio-hora">—</span></div>
+          <div class="pago-total">
+            <span>Total a pagar</span>
+            <span id="p-total" class="total-val">—</span>
+          </div>
+        </div>
+        <div class="form-section" style="border:none;padding:0;background:transparent;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px;">📝 Tus datos</div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group"><label>Nombre completo</label><input type="text" id="p-nombre" placeholder="Tu nombre"></div>
+            <div class="form-group"><label>Teléfono / WhatsApp</label><input type="tel" id="p-tel" placeholder="+57 300 000 0000"></div>
+            <div class="form-group full"><label>Email</label><input type="email" id="p-email" placeholder="tu@email.com"></div>
+          </div>
+          <div class="wompi-wrap" style="margin-top:16px;">
+            <div class="wompi-wrap-title">💳 Pago seguro</div>
+            <div class="wompi-amount-row">
+              <span class="wompi-amount-label">Total a pagar</span>
+              <span class="wompi-amount-val" id="p-total-wompi">—</span>
+            </div>
+            <button class="btn-wompi" onclick="pagarConWompi('turno')">
+              <span class="wompi-logo">💳</span> Pagar con Wompi
+            </button>
+            <div class="wompi-note">🔒 Pago seguro procesado por <a href="https://wompi.com" target="_blank">Wompi</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="turnoFormDatos" style="display:none;"></div>
+    <div class="espera-pago" id="esperaTurno">
+      <div class="espera-icon">⏳</div>
+      <div class="espera-title">Completá el pago en Wompi</div>
+      <div class="espera-desc">Una vez confirmado, hacé clic en <strong>Ya pagué</strong> para confirmar tu reserva.</div>
+      <div class="espera-btns">
+        <button class="btn-confirmar-pago" onclick="confirmarPagado('turno')">✅ Ya pagué — Confirmar reserva</button>
+        <button class="btn-reintentar" onclick="reabrirWompi('turno')">↗ Volver a abrir Wompi</button>
+      </div>
+    </div>
+
+    <div class="success-wrap" id="successTurno">
+      <div class="success-icon">✅</div>
+      <div class="success-title">¡Reserva confirmada!</div>
+      <div class="success-desc" id="successTurnoDesc">Te contactaremos para coordinar los detalles.</div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL CURSOS ══ -->
+  <div class="panel" id="panel-cursos">
+    <div class="section-title">🎓 Inscripción a Cursos de Formación</div>
+    <div class="section-desc">Elegí tu programa, tu condición de afiliación y completá tus datos.</div>
+
+    <!-- Selector afiliado / no afiliado -->
+    <div class="afiliado-selector" id="afiliadoSelector">
+      <div class="afil-opt afil-active" id="opt-noafil" onclick="setAfiliado(false)">
+        <span class="afil-opt-icon">👤</span>
+        <div class="afil-opt-label">
+          <span class="afil-opt-title">No afiliado/a</span>
+          <span class="afil-opt-sub">Precio regular</span>
+        </div>
+      </div>
+      <div class="afil-opt" id="opt-afil" onclick="setAfiliado(true)">
+        <span class="afil-opt-icon">🏅</span>
+        <div class="afil-opt-label">
+          <span class="afil-opt-title">Afiliado/a a Ponglife</span>
+          <span class="afil-opt-sub">20% de descuento en cursos elegibles</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjetas de cursos -->
+    <div class="cursos-grid">
+
+      <!-- BÁSICO / INTERMEDIO -->
+      <div class="curso-card" id="cc-basico" onclick="selCurso('basico')">
+        <div class="curso-check" id="ck-basico">✓</div>
+        <span class="curso-tag tag-g">🟢 Básico · Intermedio</span>
+        <div class="curso-icon">🏓</div>
+        <div class="curso-name">Cursos grupales básico e intermedio</div>
+        <div class="curso-desc">Para quienes están comenzando o desean fortalecer sus fundamentos técnicos. 8 sesiones · vigencia 8 semanas.</div>
+        <div class="precio-display">
+          <div class="precio-row"><span>No afiliado</span><span class="precio-val">$200.000</span></div>
+          <div class="precio-row"><span>Afiliado <span style="color:var(--green);font-size:10px;">−20%</span></span><span class="precio-val descuento">$160.000</span></div>
+        </div>
+        <div class="curso-horarios">
+          <div class="horarios-label">📍 Horarios</div>
+          <div class="sede-block">
+            <div class="sede-name">🏢 Sede 7 de Agosto</div>
+            <div class="horario-item"><span>🏓</span>Miércoles 7:30 – 9:30 p.m. · Prof. Fabián Fagua</div>
+            <div class="horario-item"><span>🏓</span>Sábados 3:00 – 5:00 p.m. · Prof. Fabián Fagua</div>
+            <div class="horario-item"><span>🏓</span>Domingos 9:00 – 11:00 a.m. · Prof. Diego N. Ramírez</div>
+          </div>
+          <div class="sede-block">
+            <div class="sede-name">🏢 Sede CESAP</div>
+            <div class="horario-item"><span>🏓</span>Sábados 9:00 – 11:00 a.m.</div>
+            <div class="horario-item"><span>🏓</span>Domingos 9:00 – 11:00 a.m.</div>
+          </div>
+        </div>
+        <div class="include-list" style="margin-top:auto;">
+          <div class="include-item">Uso de implementos incluido</div>
+          <div class="include-item">Acompañamiento de entrenador</div>
+        </div>
+      </div>
+
+      <!-- AVANZADO -->
+      <div class="curso-card" id="cc-avanzado" onclick="selCurso('avanzado')">
+        <div class="curso-check" id="ck-avanzado">✓</div>
+        <span class="curso-tag tag-b">🔵 Avanzado</span>
+        <div class="curso-icon">🥊</div>
+        <div class="curso-name">Entrenamiento avanzado</div>
+        <div class="curso-desc">Para jugadores con experiencia que buscan mejorar su rendimiento competitivo. 8 sesiones · vigencia 8 semanas.</div>
+        <div class="precio-display">
+          <div class="precio-row"><span>Precio único</span><span class="precio-val">$230.000</span></div>
+          <div class="precio-row"><span style="font-size:11px;color:var(--text3);">No aplica descuento de afiliación</span><span class="no-desc-badge">sin descuento</span></div>
+        </div>
+        <div class="curso-horarios">
+          <div class="horarios-label">📍 Horarios · Sede 7 de Agosto</div>
+          <div class="horario-item"><span>🏓</span>Martes 7:30 – 9:30 p.m.</div>
+          <div class="horario-item"><span>🏓</span>Jueves 7:30 – 9:30 p.m.</div>
+          <div class="horario-item"><span>🏓</span>Sábados 8:00 – 10:00 a.m.</div>
+        </div>
+        <div class="include-list" style="margin-top:auto;">
+          <div class="include-item">Prof. Juan Pablo Ávila</div>
+          <div class="include-item">Selección Bogotá y Colombia</div>
+        </div>
+      </div>
+
+      <!-- SEMIPERSONALIZADO -->
+      <div class="curso-card" id="cc-semi" onclick="selCurso('semi')">
+        <div class="curso-check" id="ck-semi">✓</div>
+        <span class="curso-tag tag-p">🟣 Semipersonalizado</span>
+        <div class="curso-icon">👥</div>
+        <div class="curso-name">Clases semipersonalizadas</div>
+        <div class="curso-desc">Grupos reducidos con mayor atención individual. 1h 30min por sesión · 8 sesiones · vigencia 8 semanas.</div>
+        <div class="precio-display">
+          <div class="precio-row"><span>No afiliado</span><span class="precio-val">$210.000</span></div>
+          <div class="precio-row"><span>Afiliado <span style="color:var(--green);font-size:10px;">−20%</span></span><span class="precio-val descuento">$168.000</span></div>
+        </div>
+        <div class="curso-horarios">
+          <div class="horarios-label">📍 Horarios</div>
+          <div class="horario-item"><span>📌</span>A coordinar con el equipo de Ponglife de acuerdo a cupos.</div>
+          <div class="horario-item"><span>🏢</span>Sede 7 de Agosto · Sede CESAP</div>
+        </div>
+        <div class="include-list" style="margin-top:auto;">
+          <div class="include-item">Grupos reducidos</div>
+          <div class="include-item">Mayor atención individual</div>
+        </div>
+      </div>
+
+      <!-- PERSONALIZADO -->
+      <div class="curso-card" id="cc-personal" onclick="selCurso('personal')">
+        <div class="curso-check" id="ck-personal">✓</div>
+        <span class="curso-tag tag-o">🟠 Personalizado</span>
+        <div class="curso-icon">🎯</div>
+        <div class="curso-name">Clases personalizadas</div>
+        <div class="curso-desc">Entrenamiento individual con objetivos específicos. 1h 30min por sesión.</div>
+        <div class="precio-display">
+          <div class="precio-row"><span>Sesión individual</span><span class="precio-val">$100.000</span></div>
+          <div class="precio-row"><span>Paquete 8 sesiones</span><span class="precio-val">$720.000</span></div>
+          <div class="precio-row" style="margin-top:2px;"><span style="font-size:11px;color:var(--green);">Equivale a $90.000/sesión</span></div>
+        </div>
+        <div class="curso-horarios">
+          <div class="horarios-label">📍 Horarios</div>
+          <div class="horario-item"><span>📌</span>A coordinar con el equipo de Ponglife de acuerdo a cupos.</div>
+          <div class="horario-item"><span>🏢</span>Sede 7 de Agosto · Sede CESAP</div>
+        </div>
+        <div class="include-list" style="margin-top:auto;">
+          <div class="include-item">Atención 100% individual</div>
+          <div class="include-item">Objetivos a medida</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Resumen precio dinámico -->
+    <div class="precio-resumen" id="precioResumen">
+      <div class="resumen-title">💳 Resumen de inscripción</div>
+      <div class="resumen-row"><span>Curso seleccionado</span><span id="res-curso" style="font-weight:600;color:var(--text);">—</span></div>
+      <div class="resumen-row"><span>Condición</span><span id="res-condicion" style="font-weight:600;">No afiliado</span></div>
+      <div class="resumen-row" id="res-sede-row" style="display:none;"><span>Sede</span><span id="res-sede" style="font-weight:600;color:var(--text);"></span></div>
+      <div class="resumen-total">
+        <span>Total a pagar</span>
+        <span class="total-val" id="res-total">Seleccioná un curso</span>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-section" id="formCursos">
+      <div class="form-title">📝 Completá tus datos</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre completo</label><input type="text" placeholder="Ej: Mariana Torres" id="c-nombre"></div>
+        <div class="form-group"><label>Documento de identidad</label><input type="text" placeholder="Cédula o pasaporte" id="c-doc"></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="tu@email.com" id="c-email"></div>
+        <div class="form-group"><label>Teléfono / WhatsApp</label><input type="tel" placeholder="+57 300 000 0000" id="c-tel"></div>
+        <div class="form-group full"><label>Sede preferida</label>
+          <select id="c-sede" onchange="updateSede()">
+            <option value="">Seleccioná una sede</option>
+            <option>Sede 7 de Agosto</option>
+            <option>Sede CESAP</option>
+          </select>
+        </div>
+      </div>
+      <div class="wompi-wrap" style="margin-top:16px;">
+        <div class="wompi-wrap-title">💳 Pago seguro</div>
+        <div class="wompi-amount-row">
+          <span class="wompi-amount-label">Total a pagar</span>
+          <span class="wompi-amount-val" id="c-total-wompi">Seleccioná un curso</span>
+        </div>
+        <button class="btn-wompi" onclick="pagarConWompi('curso')">
+          <span class="wompi-logo">💳</span> Pagar con Wompi
+        </button>
+        <div class="wompi-note">🔒 Pago seguro procesado por <a href="https://wompi.com" target="_blank">Wompi</a></div>
+      </div>
+    </div>
+    <div class="espera-pago" id="esperaCurso">
+      <div class="espera-icon">⏳</div>
+      <div class="espera-title">Completá el pago en Wompi</div>
+      <div class="espera-desc">Una vez confirmado, hacé clic en <strong>Ya pagué</strong> para confirmar tu inscripción.</div>
+      <div class="espera-btns">
+        <button class="btn-confirmar-pago" onclick="confirmarPagado('curso')">✅ Ya pagué — Confirmar inscripción</button>
+        <button class="btn-reintentar" onclick="reabrirWompi('curso')">↗ Volver a abrir Wompi</button>
+      </div>
+    </div>
+    <div class="success-wrap" id="successCurso">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">¡Inscripción registrada!</div>
+      <div class="success-desc">Te contactaremos por WhatsApp para confirmar el pago y los detalles del inicio del curso.</div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL MEMBRESÍA ══ -->
+  <div class="panel" id="panel-membresia">
+    <div class="section-title">🏅 Inscripción a Membresía anual</div>
+    <div class="section-desc">Afiliación deportiva anual con acceso a todos los beneficios del club.</div>
+
+    <div class="mem-hero">
+      <div class="mem-hero-icon">🏅</div>
+      <h2>Membresía Ponglife 2026</h2>
+      <p>Anualidad deportiva. La camiseta institucional es obligatoria para todos los afiliados e incluida en el valor.</p>
+    </div>
+
+    <div class="mem-opciones">
+      <div class="mem-card" id="mc-inter" onclick="selMem('inter',160000)">
+        <div class="mem-check" id="mck-inter">✓</div>
+        <span class="mem-badge badge-inter">Gama intermedia</span>
+        <div style="font-size:36px;margin-bottom:8px;">👕</div>
+        <div class="mem-name">Membresía + Camiseta intermedia</div>
+        <div class="mem-desc">Camiseta institucional gama intermedia incluida</div>
+        <div class="mem-price">$160.000</div>
+        <div class="mem-price-sub">COP · pago único anual</div>
+      </div>
+      <div class="mem-card" id="mc-alta" onclick="selMem('alta',190000)">
+        <div class="mem-check" id="mck-alta">✓</div>
+        <span class="mem-badge badge-alta">⭐ Gama alta</span>
+        <div style="font-size:36px;margin-bottom:8px;">👕</div>
+        <div class="mem-name">Membresía + Camiseta alta</div>
+        <div class="mem-desc">Camiseta institucional gama alta incluida</div>
+        <div class="mem-price">$190.000</div>
+        <div class="mem-price-sub">COP · pago único anual</div>
+      </div>
+    </div>
+
+    <!-- Beneficios -->
+    <div class="beneficios-title">✅ Beneficios de la afiliación</div>
+    <div class="beneficios-grid">
+      <div class="benef-item"><span class="benef-icon">💸</span>20% de descuento en cursos grupales</div>
+      <div class="benef-item"><span class="benef-icon">💸</span>20% de descuento en cursos semipersonalizados</div>
+      <div class="benef-item"><span class="benef-icon">🏓</span>Tarifas preferenciales en práctica libre</div>
+      <div class="benef-item"><span class="benef-icon">🤖</span>Tarifas preferenciales en robot de entrenamiento</div>
+      <div class="benef-item"><span class="benef-icon">🏆</span>Descuentos en Ranking Interno Ponglife</div>
+      <div class="benef-item"><span class="benef-icon">🎯</span>Descuentos en torneos seleccionados</div>
+      <div class="benef-item"><span class="benef-icon">📚</span>Descuentos en capacitaciones</div>
+      <div class="benef-item"><span class="benef-icon">⭐</span>Actividades exclusivas para afiliados</div>
+      <div class="benef-item"><span class="benef-icon">🏛️</span>Vinculación al Sistema Nacional del Deporte</div>
+      <div class="benef-item"><span class="benef-icon">🌆</span>Participación en eventos distritales</div>
+      <div class="benef-item"><span class="benef-icon">🇨🇴</span>Participación en eventos nacionales</div>
+      <div class="benef-item"><span class="benef-icon">🌎</span>Representación en eventos internacionales*</div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:20px;">* Cuando la clasificación deportiva lo permita.</div>
+
+    <div class="nota-box">
+      <span style="font-size:18px;">👕</span>
+      <div><strong>Camiseta obligatoria:</strong> la camiseta institucional es requisito para todos los afiliados y está incluida en el valor de la membresía.</div>
+    </div>
+
+    <!-- Resumen membresía -->
+    <div class="mem-resumen" id="memResumen">
+      <div class="resumen-title" style="color:var(--text3);">💳 RESUMEN</div>
+      <div class="resumen-row"><span>Opción seleccionada</span><span id="m-nombre-res" style="font-weight:600;color:var(--text);">—</span></div>
+      <div class="resumen-total">
+        <span>Total a pagar</span>
+        <span class="total-val" id="m-total">Seleccioná una opción</span>
+      </div>
+    </div>
+
+    <!-- Formulario membresía -->
+    <div class="form-section" id="formMembresia">
+      <div class="form-title">📝 Completá tu inscripción</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre completo</label><input type="text" placeholder="Ej: Carlos Medina" id="m-nombre"></div>
+        <div class="form-group"><label>Documento de identidad</label><input type="text" placeholder="Cédula o pasaporte" id="m-doc"></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="tu@email.com" id="m-email"></div>
+        <div class="form-group"><label>Teléfono / WhatsApp</label><input type="tel" placeholder="+57 300 000 0000" id="m-tel"></div>
+        <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="m-fecha"></div>
+        <div class="form-group"><label>Talla de camiseta</label>
+          <select id="m-talla">
+            <option value="">Seleccioná tu talla</option>
+            <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+      </div>
+      <div class="wompi-wrap" style="margin-top:16px;">
+        <div class="wompi-wrap-title">💳 Pago seguro</div>
+        <div class="wompi-amount-row">
+          <span class="wompi-amount-label">Total a pagar</span>
+          <span class="wompi-amount-val" id="m-total-wompi">Seleccioná una opción</span>
+        </div>
+        <button class="btn-wompi" onclick="pagarConWompi('membresia')">
+          <span class="wompi-logo">💳</span> Pagar con Wompi
+        </button>
+        <div class="wompi-note">🔒 Pago seguro procesado por <a href="https://wompi.com" target="_blank">Wompi</a></div>
+      </div>
+    </div>
+    <div class="espera-pago" id="esperaMem">
+      <div class="espera-icon">⏳</div>
+      <div class="espera-title">Completá el pago en Wompi</div>
+      <div class="espera-desc">Una vez confirmado, hacé clic en <strong>Ya pagué</strong> para activar tu membresía.</div>
+      <div class="espera-btns">
+        <button class="btn-confirmar-pago" onclick="confirmarPagado('membresia')">✅ Ya pagué — Activar membresía</button>
+        <button class="btn-reintentar" onclick="reabrirWompi('membresia')">↗ Volver a abrir Wompi</button>
+      </div>
+    </div>
+    <div class="success-wrap" id="successMem">
+      <div class="success-icon">🏅</div>
+      <div class="success-title">¡Bienvenido/a al club!</div>
+      <div class="success-desc">Tu membresía fue registrada. Te contactaremos para coordinar el pago y la entrega de la camiseta.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL PONGTERAPIA
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-pongterapia">
+    <div class="section-title">🧠 Inscripción a PongTerapia</div>
+    <div class="section-desc">Programa de bienestar físico, mental y social basado en el tenis de mesa.</div>
+
+    <!-- HERO -->
+    <div style="background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(132,204,22,.05));border:1px solid rgba(56,189,248,.2);border-radius:var(--r-xl);padding:28px 32px;text-align:center;margin-bottom:24px;">
+      <div style="font-size:52px;margin-bottom:12px;">🧠🏓</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-bottom:10px;background:linear-gradient(90deg,#38bdf8,#84cc16);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">¿Qué es PongTerapia?</h2>
+      <p style="color:var(--text2);font-size:13px;max-width:580px;margin:0 auto;line-height:1.7;">
+        PongTerapia es un programa de bienestar físico, mental y social desarrollado por Ponglife, que utiliza ejercicios y actividades basadas en el tenis de mesa para promover hábitos saludables y estimular diferentes capacidades cognitivas y motrices.
+      </p>
+    </div>
+
+    <!-- ORIENTADO A -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 24px;margin-bottom:20px;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;">💚 Especialmente orientado a</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Adultos mayores
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas que desean mantenerse activas física y mentalmente
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas con antecedentes o factores de riesgo de enfermedades neurodegenerativas
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas con Parkinson
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas con Alzheimer
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas con vértigo o dificultades de equilibrio
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas que buscan fortalecer habilidades cognitivas como atención, concentración, coordinación y memoria
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px;">✅</span>Personas que buscan espacios de recreación, bienestar y vida activa
+        </div>
+      </div>
+    </div>
+
+    <!-- BENEFICIOS POTENCIALES -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 24px;margin-bottom:20px;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+        ✨ Beneficios Potenciales
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">🧠</span>Estimulación cognitiva
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">👁️</span>Coordinación ojo-mano
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">⚖️</span>Equilibrio y movilidad
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">🏃</span>Activación física de bajo impacto
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">🤝</span>Socialización
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">🎯</span>Atención y concentración
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">🌿</span>Promoción de hábitos saludables
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(56,189,248,.06),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.18);border-radius:var(--r);font-size:13px;color:var(--text2);">
+          <span style="font-size:18px;flex-shrink:0;">🎮</span>Actividades recreativas y de bienestar
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPORTANTE -->
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:var(--r-lg);margin-bottom:24px;">
+      <span style="font-size:22px;flex-shrink:0;">⚠️</span>
+      <div>
+        <div style="font-weight:700;color:var(--yellow);margin-bottom:6px;font-size:14px;">Importante</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.65;">
+          PongTerapia <strong style="color:var(--text);">NO</strong> es una terapia médica, psicológica ni un tratamiento clínico.<br>
+          Es un programa de actividad física y estimulación cognitiva que busca promover hábitos saludables y contribuir al bienestar integral de los participantes.<br>
+          <span style="color:var(--text3);margin-top:4px;display:block;">No reemplaza diagnósticos, tratamientos o recomendaciones de profesionales de la salud.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALIDADES -->
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;">🎯 Modalidades</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;" id="ptModalidades">
+
+      <!-- Personalizada -->
+      <div class="curso-card" id="pt-personal" onclick="selPT('personal')" style="cursor:pointer;">
+        <div class="curso-check" id="ptck-personal">✓</div>
+        <span class="curso-tag tag-b">🔵 Personalizada</span>
+        <div class="curso-icon">🎯</div>
+        <div class="curso-name">Sesión personalizada</div>
+        <div class="curso-desc">Atención individual adaptada a las necesidades específicas de cada participante.</div>
+        <div class="precio-display">
+          <div class="precio-row"><span>Sesión individual</span><span class="precio-val">$100.000</span></div>
+          <div class="precio-row"><span>Pack 8 sesiones</span><span class="precio-val">$720.000</span></div>
+          <div class="precio-row" style="margin-top:2px;"><span style="font-size:11px;color:var(--green);">Equivale a $90.000/sesión</span></div>
+        </div>
+        <!-- Sub-opciones (visibles solo cuando la card está seleccionada) -->
+        <div id="pt-personal-subopts" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px;width:100%;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:8px;">Elegí tu opción</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div id="pt-sub-individual" onclick="event.stopPropagation();selPTSub('individual')"
+              style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface3);cursor:pointer;transition:all .2s;">
+              <div>
+                <div style="font-size:13px;font-weight:700;">Sesión individual</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:1px;">1 sesión · 1h 30min</div>
+              </div>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--accent);">$100.000</span>
+            </div>
+            <div id="pt-sub-pack" onclick="event.stopPropagation();selPTSub('pack')"
+              style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface3);cursor:pointer;transition:all .2s;">
+              <div>
+                <div style="font-size:13px;font-weight:700;">Pack 8 sesiones</div>
+                <div style="font-size:11px;color:var(--green);margin-top:1px;">$90.000/sesión · Ahorrás $80.000</div>
+              </div>
+              <span style="font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--accent);">$720.000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grupal -->
+      <div class="curso-card" id="pt-grupal" onclick="selPT('grupal')" style="cursor:pointer;">
+        <div class="curso-check" id="ptck-grupal">✓</div>
+        <span class="curso-tag tag-g">🟢 Grupal</span>
+        <div class="curso-icon">👥</div>
+        <div class="curso-name">Sesión grupal</div>
+        <div class="curso-desc">Grupos de hasta 10 participantes. Dinámica colaborativa y social.</div>
+        <div class="precio-display">
+          <div class="precio-row"><span>Por persona / sesión</span><span class="precio-val">$40.000</span></div>
+          <div class="precio-row" style="margin-top:2px;"><span style="font-size:11px;color:var(--text3);">Grupos de hasta 10 participantes</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="precio-resumen" id="ptResumen">
+      <div class="resumen-title">💳 Resumen de inscripción</div>
+      <div class="resumen-row"><span>Modalidad</span><span id="pt-res-modal" style="font-weight:600;color:var(--text);">—</span></div>
+      <div class="resumen-total">
+        <span>Total a pagar</span>
+        <span class="total-val" id="pt-res-total">Seleccioná una modalidad</span>
+      </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="form-section" id="formPT">
+      <div class="form-title">📝 Completá tus datos</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre completo</label><input type="text" placeholder="Ej: María González" id="pt-nombre"></div>
+        <div class="form-group"><label>Documento de identidad</label><input type="text" placeholder="Cédula o pasaporte" id="pt-doc"></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="tu@email.com" id="pt-email"></div>
+        <div class="form-group"><label>Teléfono / WhatsApp</label><input type="tel" placeholder="+57 300 000 0000" id="pt-tel"></div>
+        <div class="form-group"><label>Edad</label><input type="number" placeholder="Ej: 68" id="pt-edad" min="1" max="120"></div>
+        <div class="form-group"><label>Sede</label><input type="text" value="Sede 7 de Agosto" id="pt-sede" readonly style="background:var(--surface3);color:var(--text2);cursor:default;"></div>
+        <div class="form-group full">
+          <label>Condición o motivo de interés (opcional)</label>
+          <textarea id="pt-condicion" placeholder="Ej: Parkinson, Alzheimer, adulto mayor activo, mejora cognitiva..." style="resize:vertical;min-height:70px;"></textarea>
+        </div>
+      </div>
+      <div class="wompi-wrap">
+        <div class="wompi-wrap-title">💳 Pago seguro</div>
+        <div class="wompi-amount-row">
+          <span class="wompi-amount-label">Total a pagar</span>
+          <span class="wompi-amount-val" id="pt-total-wompi">Seleccioná una modalidad</span>
+        </div>
+        <button class="btn-wompi" onclick="pagarConWompi('pongterapia')">
+          <span class="wompi-logo">💳</span> Pagar con Wompi
+        </button>
+        <div class="wompi-note">🔒 Pago seguro procesado por <a href="https://wompi.com" target="_blank">Wompi</a></div>
+      </div>
+    </div>
+
+    <!-- ESPERA PAGO -->
+    <div class="espera-pago" id="esperaPT">
+      <div class="espera-icon">⏳</div>
+      <div class="espera-title">Completá el pago en Wompi</div>
+      <div class="espera-desc">Una vez confirmado el pago, hacé clic en <strong>Ya pagué</strong> para confirmar tu inscripción.</div>
+      <div class="espera-btns">
+        <button class="btn-confirmar-pago" onclick="confirmarPagado('pongterapia')">✅ Ya pagué — Confirmar inscripción</button>
+        <button class="btn-reintentar" onclick="reabrirWompi('pongterapia')">↗ Volver a abrir Wompi</button>
+      </div>
+      <div class="email-enviando" id="emailEnviandoPT"><div class="spinner"></div> Enviando confirmación...</div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-wrap" id="successPT">
+      <div class="success-icon">🧠</div>
+      <div class="success-title">¡Inscripción registrada!</div>
+      <div class="success-desc">Tu inscripción a PongTerapia fue registrada. Nos pondremos en contacto para coordinar los detalles.</div>
+      <button class="btn-reiniciar" onclick="reiniciarPT()">🔄 Nueva inscripción</button>
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+
+<script>
+// ── STATE ──
+let selTab = 'turnos';
+
+
+let selDay = null, selSlots = [];
+let calMonth = 5, calYear = 2026;
+// Turnos config
+let tTipo = 'libre';      // 'libre' | 'robot'
+let tAfiliado = false;
+let tHoras = 1;
+const PRECIOS = {
+  libre:  { noafil: 13000, afil: 10000 },
+  robot:  { noafil: 20000, afil: 18000 },
+};
+function getPrecioHora(){ return tAfiliado ? PRECIOS[tTipo].afil : PRECIOS[tTipo].noafil; }
+function fmtCOP(n){ return '$'+n.toLocaleString('es-CO'); }
+
+function setTipo(t){
+  tTipo = t;
+  document.getElementById('tipo-libre').classList.toggle('active', t==='libre');
+  document.getElementById('tipo-robot').classList.toggle('active', t==='robot');
+  updateHoraTotal();
+}
+function setTAfiliado(v){
+  tAfiliado = v;
+  document.getElementById('tafil-no').classList.toggle('active', !v);
+  document.getElementById('tafil-si').classList.toggle('active', v);
+  document.getElementById('price-libre').textContent = v ? '$10.000/hora' : '$13.000/hora';
+  document.getElementById('price-robot').textContent = v ? '$18.000/hora' : '$20.000/hora';
+  updateHoraTotal();
+}
+function changeHoras(d){
+  tHoras = Math.max(1, Math.min(8, tHoras + d));
+  document.getElementById('horasVal').textContent = tHoras;
+  updateHoraTotal();
+}
+function updateHoraTotal(){
+  const ph = getPrecioHora();
+  document.getElementById('horaTotalLabel').textContent = '= ' + fmtCOP(ph * tHoras);
+}
+let curAfiliado = false;
+let curCurso = null;
+let selMemId = null, selMemPrice = null;
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const cursosData = {
+  basico:   { nombre: 'Cursos grupales básico e intermedio', base: 200000, afil: 160000, tieneDesc: true },
+  avanzado: { nombre: 'Entrenamiento avanzado',              base: 230000, afil: 230000, tieneDesc: false },
+  semi:     { nombre: 'Clases semipersonalizadas',           base: 210000, afil: 168000, tieneDesc: true },
+  personal: { nombre: 'Clases personalizadas',               base: null,   afil: null,   tieneDesc: false, especial: true },
+};
+
+// Horarios por tipo de día
+const SLOTS_LUNES_VIERNES = [
+  {time:'14:00–15:00'},{time:'15:00–16:00'},{time:'16:00–17:00'},
+  {time:'17:00–18:00'},{time:'18:00–19:00'},{time:'19:00–19:30'},
+];
+const SLOTS_SABADO = [
+  {time:'08:00–09:00'},{time:'09:00–10:00'},{time:'10:00–11:00'},
+  {time:'11:00–12:00'},{time:'12:00–13:00'},{time:'13:00–14:00'},
+  {time:'14:00–15:00'},{time:'15:00–16:00'},{time:'16:00–17:00'},
+];
+const SLOTS_DOMINGO = [
+  {time:'09:00–10:00'},{time:'10:00–11:00'},{time:'11:00–12:00'},
+  {time:'12:00–13:00'},{time:'13:00–14:00'},
+];
+
+function getSlotsForDay(year, month, day) {
+  const dow = new Date(year, month, day).getDay(); // 0=Dom,1=Lun,...,6=Sáb
+  if (dow === 0) return SLOTS_DOMINGO;
+  if (dow === 6) return SLOTS_SABADO;
+  return SLOTS_LUNES_VIERNES;
+}
+
+const daysWSlots = []; // ya no se usa — todos los días tienen slots
+
+function fmt(n){ return '$'+n.toLocaleString('es-CO'); }
+
+// ── TABS ──
+function toggleTurnos(enabled) {
+  const banner      = document.getElementById('turnosBloqueadoBanner');
+  const calView     = document.getElementById('calendar-view');
+  const pagoPanelW  = document.getElementById('pagoPanelWrap');
+  const esperaT     = document.getElementById('esperaTurno');
+  const successT    = document.getElementById('successTurno');
+  const lbl         = document.getElementById('turnosToggleLabel');
+  const slider      = document.getElementById('turnosSlider');
+  const thumb       = document.getElementById('turnosThumb');
+
+  if (enabled) {
+    banner.style.display    = 'none';
+    calView.style.display   = 'block';
+    lbl.textContent         = '🟢 Reservas de turno habilitadas';
+    slider.style.background = 'var(--green)';
+    thumb.style.left        = '27px';
+  } else {
+    banner.style.display    = 'flex';
+    calView.style.display   = 'none';
+    pagoPanelW.style.display= 'none';
+    esperaT.classList.remove('show');
+    successT.classList.remove('show');
+    lbl.textContent         = '🔴 Reservas de turno deshabilitadas';
+    slider.style.background = 'var(--surface3)';
+    thumb.style.left        = '3px';
+  }
+}
+
+function switchTab(t, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── ADMIN ──
+function toggleAdmin(){
+  document.getElementById('adminPanel').classList.toggle('active');
+  document.getElementById('adminToggle').classList.toggle('active');
+}
+
+// ── CALENDARIO ──
+function renderCal(){
+  const el = document.getElementById('calDays');
+  document.getElementById('calMonth').textContent = MONTHS[calMonth]+' '+calYear;
+  el.innerHTML = '';
+  const first = new Date(calYear,calMonth,1).getDay();
+  const days = new Date(calYear,calMonth+1,0).getDate();
+  const today = new Date();
+  const todayNum = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  for(let i=0;i<first;i++){ const d=document.createElement('div'); d.className='cal-day empty'; el.appendChild(d); }
+  for(let d=1;d<=days;d++){
+    const div=document.createElement('div'); div.className='cal-day'; div.textContent=d;
+    const thisDate = new Date(calYear,calMonth,d);
+    const isPast = thisDate < todayNum;
+    if(isPast){ div.classList.add('past'); el.appendChild(div); continue; }
+    if(d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear()) div.classList.add('today');
+    if(d===selDay) div.classList.add('selected');
+    div.classList.add('has-slots'); // todos los días futuros tienen horarios
+    div.onclick=()=>pickDay(d);
+    el.appendChild(div);
+  }
+}
+function pickDay(d){
+  selDay=d; selSlots=[];
+  document.getElementById('reserveBtn').disabled=true;
+  document.getElementById('slotsCounter').style.display='none';
+  renderCal(); renderSlots();
+}
+function renderSlots(){
+  const list=document.getElementById('slotsList');
+  const pill=document.getElementById('datePill');
+  const days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const dn=days[new Date(calYear,calMonth,selDay).getDay()];
+  pill.textContent=`📅 ${dn.charAt(0).toUpperCase()+dn.slice(1)} ${selDay} de ${MONTHS[calMonth]}`;
+  const slots = getSlotsForDay(calYear, calMonth, selDay);
+  list.innerHTML='';
+  slots.forEach((s,i)=>{
+    const div=document.createElement('div');
+    const isSel = selSlots.includes(i);
+    div.className='slot-item clickable'+(isSel?' slot-selected':'');
+    let bc='badge-ok';
+    let bt='5 mesas disponibles';
+    const checkIcon = isSel ? '<span style="color:var(--green);font-size:16px;margin-right:6px;">✓</span>' : '';
+    div.innerHTML=`<div style="display:flex;align-items:center;">${checkIcon}<div class="slot-time">${s.time}</div></div><span class="slot-badge ${bc}">${bt}</span>`;
+    div.onclick=()=>toggleSlot(i);
+    list.appendChild(div);
+  });
+    div.innerHTML=`<div style="display:flex;align-items:center;">${checkIcon}<div class="slot-time">${s.time}</div></div><span class="slot-badge ${bc}">${bt}</span>`;
+    if(mesasDisp>0) div.onclick=()=>toggleSlot(i);
+    list.appendChild(div);
+  });
+}
+function toggleSlot(i){
+  const idx = selSlots.indexOf(i);
+  if(idx>=0) selSlots.splice(idx,1); else selSlots.push(i);
+  const cnt = selSlots.length;
+  document.getElementById('selCount').textContent = cnt;
+  document.getElementById('slotsCounter').style.display = cnt>0?'flex':'none';
+  document.getElementById('reserveBtn').disabled = cnt===0;
+  document.getElementById('reserveBtn').textContent = cnt>1 ? `Reservar ${cnt} turnos` : 'Reservar turno seleccionado';
+  renderSlots();
+}
+function clearSlots(){
+  selSlots=[];
+  document.getElementById('slotsCounter').style.display='none';
+  document.getElementById('reserveBtn').disabled=true;
+  document.getElementById('reserveBtn').textContent='Reservar turno(s) seleccionado(s)';
+  renderSlots();
+}
+function irAPagar(){
+  if(!selDay||selSlots.length===0) return;
+  const key = String(selDay);
+  const ph = getPrecioHora();
+  const totalSlots = selSlots.length;
+  const totalPagar = ph * tHoras * totalSlots;
+  const tipoNombre = tTipo==='libre' ? '🏓 Práctica Libre' : '🤖 Robot de Entrenamiento';
+  const condicion = tAfiliado ? '🏅 Afiliado/a' : '👤 No afiliado/a';
+  const slots = getSlotsForDay(calYear, calMonth, selDay);
+  const turnosList = selSlots.map(i => slots[i].time).join(', ');
+  const days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const dn = days[new Date(calYear,calMonth,selDay).getDay()];
+  const fechaStr = dn.charAt(0).toUpperCase()+dn.slice(1)+' '+selDay+' de '+MONTHS[calMonth];
+
+  document.getElementById('p-tipo').textContent = tipoNombre;
+  document.getElementById('p-condicion').textContent = condicion;
+  document.getElementById('p-fecha').textContent = fechaStr;
+  document.getElementById('p-turnos').textContent = turnosList;
+  document.getElementById('p-horas').textContent = tHoras + ' hora(s) por turno';
+  document.getElementById('p-precio-hora').textContent = fmtCOP(ph) + '/hora';
+  document.getElementById('p-total').textContent = fmtCOP(totalPagar);
+  document.getElementById('p-total-wompi').textContent = fmtCOP(totalPagar);
+
+  document.getElementById('calendar-view').style.display = 'none';
+  document.getElementById('slotsCounter').style.display = 'none';
+  document.getElementById('pagoPanelWrap').style.display = 'block';
+  document.getElementById('reserveBtn').style.display = 'none';
+}
+function volverDesdePago(){
+  document.getElementById('calendar-view').style.display = 'block';
+  document.getElementById('pagoPanelWrap').style.display = 'none';
+  document.getElementById('reserveBtn').style.display = 'block';
+  if(selSlots.length>0){
+    document.getElementById('slotsCounter').style.display = 'flex';
+    document.getElementById('reserveBtn').disabled = false;
+  }
+}
+function confirmarPago(){
+  const nombre = document.getElementById('p-nombre').value.trim();
+  const pago = document.getElementById('p-pago').value;
+  if(!nombre||!pago){ alert('Completá tu nombre y modalidad de pago.'); return; }
+  const total = document.getElementById('p-total').textContent;
+  document.getElementById('pagoPanelWrap').style.display = 'none';
+  const desc = document.getElementById('successTurnoDesc');
+  desc.textContent = `Reserva de ${document.getElementById('p-tipo').textContent} — Total: ${total}. Te contactaremos para coordinar el pago.`;
+  document.getElementById('successTurno').classList.add('show');
+  clearSlots();
+}
+function prevMonth(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} selDay=null;selSlots=[]; renderCal(); }
+function nextMonth(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} selDay=null;selSlots=[]; renderCal(); }
+
+// ── CURSOS ──
+function setAfiliado(v){
+  curAfiliado=v;
+  document.getElementById('opt-noafil').classList.toggle('afil-active',!v);
+  document.getElementById('opt-afil').classList.toggle('afil-active',v);
+  updateResumen();
+}
+function selCurso(id){
+  document.querySelectorAll('.curso-card').forEach(c=>c.classList.remove('curso-sel'));
+  document.getElementById('cc-'+id).classList.add('curso-sel');
+  curCurso=id;
+  updateResumen();
+}
+function updateSede(){
+  const sede=document.getElementById('c-sede').value;
+  document.getElementById('res-sede').textContent=sede||'—';
+  document.getElementById('res-sede-row').style.display=sede?'flex':'none';
+}
+function updateResumen(){
+  const rCurso=document.getElementById('res-curso');
+  const rCond=document.getElementById('res-condicion');
+  const rTotal=document.getElementById('res-total');
+  if(!curCurso){ rCurso.textContent='—'; rTotal.textContent='Seleccioná un curso'; return; }
+  const c=cursosData[curCurso];
+  rCurso.textContent=c.nombre;
+  rCond.textContent=curAfiliado?'Afiliado/a (20% desc.)':'No afiliado/a';
+  if(c.especial){
+    rTotal.textContent='Sesión $100.000 · Pack 8 → $720.000';
+  } else if(!c.tieneDesc){
+    rTotal.textContent=fmt(c.base)+' (precio único)';
+  } else {
+    rTotal.textContent=fmt(curAfiliado?c.afil:c.base);
+  }
+}
+function submitCurso(){
+  const n=document.getElementById('c-nombre').value.trim();
+  const e=document.getElementById('c-email').value.trim();
+  if(!n||!e||!curCurso){ alert('Completá nombre, email y seleccioná un curso.'); return; }
+  document.getElementById('formCursos').style.display='none';
+  document.getElementById('successCurso').classList.add('show');
+}
+
+// ── MEMBRESÍA ──
+const memNames={inter:'Membresía + Camiseta gama intermedia',alta:'Membresía + Camiseta gama alta'};
+function selMem(id,price){
+  document.querySelectorAll('.mem-card').forEach(c=>c.classList.remove('mem-sel'));
+  document.getElementById('mc-'+id).classList.add('mem-sel');
+  selMemId=id; selMemPrice=price;
+  document.getElementById('m-nombre-res').textContent=memNames[id];
+  document.getElementById('m-total').textContent=fmt(price);
+  const mw=document.getElementById('m-total-wompi'); if(mw) mw.textContent=fmt(price);
+}
+function submitMem(){
+  const n=document.getElementById('m-nombre').value.trim();
+  const e=document.getElementById('m-email').value.trim();
+  if(!n||!e||!selMemId){ alert('Completá nombre, email y seleccioná una membresía.'); return; }
+  document.getElementById('formMembresia').style.display='none';
+  document.getElementById('successMem').classList.add('show');
+}
+
+// ── PONGTERAPIA ──
+let ptModalidad = null;
+let ptSubOpcion = null; // 'individual' | 'pack' | null (solo para personalizada)
+
+function selPT(id) {
+  document.querySelectorAll('#ptModalidades .curso-card').forEach(c => c.classList.remove('curso-sel'));
+  document.getElementById('pt-' + id).classList.add('curso-sel');
+  ptModalidad = id;
+  ptSubOpcion = null;
+
+  // Mostrar/ocultar sub-opciones de personalizada
+  const subopts = document.getElementById('pt-personal-subopts');
+  subopts.style.display = (id === 'personal') ? 'block' : 'none';
+  // Limpiar selección sub
+  ['pt-sub-individual','pt-sub-pack'].forEach(sid => {
+    const el = document.getElementById(sid);
+    el.style.borderColor = 'var(--border)';
+    el.style.background = 'var(--surface3)';
+  });
+
+  if (id === 'grupal') {
+    document.getElementById('pt-res-modal').textContent = 'Grupal';
+    document.getElementById('pt-res-total').textContent = '$40.000 por persona / sesión';
+    document.getElementById('pt-total-wompi').textContent = '$40.000';
+  } else {
+    document.getElementById('pt-res-modal').textContent = 'Personalizada';
+    document.getElementById('pt-res-total').textContent = 'Elegí una opción (individual o pack)';
+    document.getElementById('pt-total-wompi').textContent = '—';
+  }
+}
+
+function selPTSub(sub) {
+  ptSubOpcion = sub;
+  // Highlight selected sub-option
+  ['individual','pack'].forEach(s => {
+    const el = document.getElementById('pt-sub-' + s);
+    if (s === sub) {
+      el.style.borderColor = 'var(--accent)';
+      el.style.background = 'var(--accent-glow)';
+    } else {
+      el.style.borderColor = 'var(--border)';
+      el.style.background = 'var(--surface3)';
+    }
+  });
+  const label = sub === 'individual' ? 'Personalizada · Sesión individual' : 'Personalizada · Pack 8 sesiones';
+  const precio = sub === 'individual' ? '$100.000' : '$720.000';
+  document.getElementById('pt-res-modal').textContent = label;
+  document.getElementById('pt-res-total').textContent = precio;
+  document.getElementById('pt-total-wompi').textContent = precio;
+}
+
+function reiniciarPT() {
+  ptModalidad = null;
+  ptSubOpcion = null;
+  document.querySelectorAll('#ptModalidades .curso-card').forEach(c => c.classList.remove('curso-sel'));
+  const subopts = document.getElementById('pt-personal-subopts');
+  if (subopts) subopts.style.display = 'none';
+  ['pt-sub-individual','pt-sub-pack'].forEach(sid => {
+    const el = document.getElementById(sid);
+    if (el) { el.style.borderColor = 'var(--border)'; el.style.background = 'var(--surface3)'; }
+  });
+  ['pt-nombre','pt-doc','pt-email','pt-tel','pt-edad','pt-condicion'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('pt-sede').value = '';
+  document.getElementById('pt-res-modal').textContent = '—';
+  document.getElementById('pt-res-total').textContent = 'Seleccioná una modalidad';
+  document.getElementById('pt-total-wompi').textContent = 'Seleccioná una modalidad';
+  document.getElementById('formPT').style.display = 'block';
+  document.getElementById('successPT').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function submitPT() {
+  const n = document.getElementById('pt-nombre').value.trim();
+  const e = document.getElementById('pt-email').value.trim();
+  if (!n || !e || !ptModalidad) { alert('Completá nombre, email y seleccioná una modalidad.'); return; }
+  if (ptModalidad === 'personal' && !ptSubOpcion) { alert('Seleccioná si querés sesión individual o pack de 8 sesiones.'); return; }
+  document.getElementById('formPT').style.display = 'none';
+  document.getElementById('successPT').classList.add('show');
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+// ── WOMPI CONFIG ──
+const WOMPI_LINK = 'https://checkout.wompi.co/l/test_VPOS_tLSA2R';
+let pendingPayment = {};
+
+function fmtAmt(n) { return '$' + Number(n).toLocaleString('es-CO'); }
+
+function buildWompiUrl(amountCOP, reference) {
+  return WOMPI_LINK + '?amount-in-cents=' + (amountCOP * 100) + '&reference=' + encodeURIComponent(reference);
+}
+
+function pagarConWompi(section) {
+  let total = 0, ref = '', wompiUrl = '';
+
+  if (section === 'turno') {
+    const nombre = document.getElementById('p-nombre').value.trim();
+    const tel    = document.getElementById('p-tel').value.trim();
+    const email  = document.getElementById('p-email').value.trim();
+    if (!nombre) { alert('Por favor completá tu nombre completo.'); return; }
+    if (!tel)    { alert('Por favor completá tu teléfono / WhatsApp.'); return; }
+    if (!email)  { alert('Por favor completá tu email.'); return; }
+    const totalText = document.getElementById('p-total').textContent.replace(/[^0-9]/g,'');
+    total = parseInt(totalText) || 0;
+    ref = 'TURNO-' + Date.now();
+    wompiUrl = buildWompiUrl(total, ref);
+    pendingPayment = { section, nombre, tel, email, total, ref, wompiUrl };
+    window.open(wompiUrl, '_blank');
+    document.getElementById('turnoFormDatos').style.display = 'none';
+    document.getElementById('esperaTurno').classList.add('show');
+
+  } else if (section === 'curso') {
+    const nombre = document.getElementById('c-nombre').value.trim();
+    const doc    = document.getElementById('c-doc').value.trim();
+    const email  = document.getElementById('c-email').value.trim();
+    const tel    = document.getElementById('c-tel').value.trim();
+    const sede   = document.getElementById('c-sede').value;
+    if (!curCurso) { alert('Por favor seleccioná un curso.'); return; }
+    if (!nombre)   { alert('Por favor completá tu nombre completo.'); return; }
+    if (!doc)      { alert('Por favor completá tu documento de identidad.'); return; }
+    if (!email)    { alert('Por favor completá tu email.'); return; }
+    if (!tel)      { alert('Por favor completá tu teléfono / WhatsApp.'); return; }
+    if (!sede)     { alert('Por favor seleccioná una sede.'); return; }
+    const totalText = document.getElementById('res-total').textContent.replace(/[^0-9]/g,'');
+    total = parseInt(totalText) || 0;
+    ref = 'CURSO-' + Date.now();
+    wompiUrl = buildWompiUrl(total, ref);
+    pendingPayment = { section, nombre, doc, email, tel, sede, total, ref, wompiUrl };
+    window.open(wompiUrl, '_blank');
+    document.getElementById('formCursos').style.display = 'none';
+    document.getElementById('esperaCurso').classList.add('show');
+
+  } else if (section === 'membresia') {
+    const nombre = document.getElementById('m-nombre').value.trim();
+    const doc    = document.getElementById('m-doc').value.trim();
+    const email  = document.getElementById('m-email').value.trim();
+    const tel    = document.getElementById('m-tel').value.trim();
+    const fecha  = document.getElementById('m-fecha').value;
+    const talla  = document.getElementById('m-talla').value;
+    if (!selMemId) { alert('Por favor seleccioná una opción de membresía.'); return; }
+    if (!nombre)   { alert('Por favor completá tu nombre completo.'); return; }
+    if (!doc)      { alert('Por favor completá tu documento de identidad.'); return; }
+    if (!email)    { alert('Por favor completá tu email.'); return; }
+    if (!tel)      { alert('Por favor completá tu teléfono / WhatsApp.'); return; }
+    if (!fecha)    { alert('Por favor completá tu fecha de nacimiento.'); return; }
+    if (!talla)    { alert('Por favor seleccioná tu talla de camiseta.'); return; }
+    total = selMemPrice || 0;
+    ref = 'MEM-' + Date.now();
+    wompiUrl = buildWompiUrl(total, ref);
+    pendingPayment = { section, nombre, doc, email, tel, fecha, talla, total, ref, wompiUrl };
+    window.open(wompiUrl, '_blank');
+    document.getElementById('formMembresia').style.display = 'none';
+    document.getElementById('esperaMem').classList.add('show');
+
+  } else if (section === 'pongterapia') {
+    const nombre = document.getElementById('pt-nombre').value.trim();
+    const doc    = document.getElementById('pt-doc').value.trim();
+    const email  = document.getElementById('pt-email').value.trim();
+    const tel    = document.getElementById('pt-tel').value.trim();
+    const edad   = document.getElementById('pt-edad').value.trim();
+    const sede   = document.getElementById('pt-sede').value;
+    if (!ptModalidad) { alert('Por favor seleccioná una modalidad.'); return; }
+    if (ptModalidad === 'personal' && !ptSubOpcion) { alert('Por favor seleccioná sesión individual o pack de 8 sesiones.'); return; }
+    if (!nombre)  { alert('Por favor completá tu nombre completo.'); return; }
+    if (!doc)     { alert('Por favor completá tu documento de identidad.'); return; }
+    if (!email)   { alert('Por favor completá tu email.'); return; }
+    if (!tel)     { alert('Por favor completá tu teléfono / WhatsApp.'); return; }
+    if (!edad)    { alert('Por favor completá tu edad.'); return; }
+    const totalText = document.getElementById('pt-total-wompi').textContent.replace(/[^0-9]/g,'');
+    total = parseInt(totalText) || 0;
+    ref = 'PT-' + Date.now();
+    wompiUrl = buildWompiUrl(total, ref);
+    pendingPayment = { section, nombre, email, total, ref, wompiUrl };
+    window.open(wompiUrl, '_blank');
+    document.getElementById('formPT').style.display = 'none';
+    document.getElementById('esperaPT').classList.add('show');
+  }
+}
+
+function reabrirWompi(section) {
+  if (pendingPayment.wompiUrl) window.open(pendingPayment.wompiUrl, '_blank');
+}
+
+// ── EMAILJS CONFIG ──────────────────────────────────────────
+// 1. Creá una cuenta en https://www.emailjs.com (gratis hasta 200 emails/mes)
+// 2. Creá un Service (Gmail, Outlook, etc.) y anotá el Service ID
+// 3. Creá un Template con estas variables: {{to_email}}, {{subject}}, {{message}}, {{from_name}}
+// 4. Copiá tu Public Key desde Account → API Keys
+const EJS_PUBLIC_KEY  = 'j1GV-hq5FV4E4JkRx';   // ← Public Key
+const EJS_SERVICE_ID  = 'ponglife2026';   // ← Service ID
+const EJS_TEMPLATE_ID = 'template_0wofqx7';  // ← Template ID
+const PONGLIFE_EMAIL  = 'juliandavidh@ponglife.co'; // ← email del club
+
+async function sendEmail(toEmail, subject, body) {
+  if (EJS_PUBLIC_KEY === 'TU_PUBLIC_KEY') {
+    console.warn('EmailJS no configurado. Completá EJS_PUBLIC_KEY, EJS_SERVICE_ID y EJS_TEMPLATE_ID.');
+    return;
+  }
+  emailjs.init({ publicKey: EJS_PUBLIC_KEY });
+  try {
+    await emailjs.send(EJS_SERVICE_ID, EJS_TEMPLATE_ID, {
+      to_email:  toEmail,
+      subject:   subject,
+      message:   body,
+      from_name: 'AutoGestión Ponglife',
+      reply_to:  PONGLIFE_EMAIL,
+    });
+  } catch (err) {
+    console.error('EmailJS error:', err);
+  }
+}
+
+function buildEmailBody(lines) {
+  return lines.map(([k, v]) => k ? `${k}: ${v}` : '').join('\n');
+}
+
+async function sendConfirmationEmails(section, p) {
+  let clientSubject, clubSubject, clientBody, clubBody;
+
+  if (section === 'turno') {
+    clientSubject = '✅ Reserva de turno confirmada — Ponglife';
+    clubSubject   = `🏓 Nueva reserva de turno — ${p.nombre}`;
+    const lines = [
+      ['Nombre', p.nombre],
+      ['Teléfono', p.tel || '—'],
+      ['Tipo', p.tipo || '—'],
+      ['Mesa', p.mesa || '—'],
+      ['Fecha', p.fecha || '—'],
+      ['Turno(s)', p.turnos || '—'],
+      ['Horas por turno', p.horas || '—'],
+      ['Total pagado', p.total ? fmtAmt(p.total) : '—'],
+      ['Referencia Wompi', p.ref],
+    ];
+    clientBody = `Hola ${p.nombre},\n\nTu reserva en Ponglife fue confirmada.\n\n${buildEmailBody(lines)}\n\n¡Nos vemos en la sede!`;
+    clubBody   = `Nueva reserva confirmada:\n\n${buildEmailBody(lines)}`;
+
+  } else if (section === 'curso') {
+    clientSubject = '✅ Inscripción a curso confirmada — Ponglife';
+    clubSubject   = `🎓 Nueva inscripción a curso — ${p.nombre}`;
+    const lines = [
+      ['Nombre', p.nombre],
+      ['Email', p.email],
+      ['Documento', p.doc || '—'],
+      ['Teléfono', p.tel || '—'],
+      ['Curso', p.curso || '—'],
+      ['Condición', p.condicion || '—'],
+      ['Sede', p.sede || '—'],
+      ['Total pagado', p.total ? fmtAmt(p.total) : '—'],
+      ['Referencia Wompi', p.ref],
+    ];
+    clientBody = `Hola ${p.nombre},\n\nTu inscripción al curso fue confirmada.\n\n${buildEmailBody(lines)}\n\n¡Bienvenido/a a Ponglife!`;
+    clubBody   = `Nueva inscripción confirmada:\n\n${buildEmailBody(lines)}`;
+
+  } else if (section === 'membresia') {
+    clientSubject = '✅ Membresía Ponglife activada';
+    clubSubject   = `🏅 Nueva membresía — ${p.nombre}`;
+    const lines = [
+      ['Nombre', p.nombre],
+      ['Email', p.email],
+      ['Documento', p.doc || '—'],
+      ['Teléfono', p.tel || '—'],
+      ['Talla camiseta', p.talla || '—'],
+      ['Opción', p.opcion || '—'],
+      ['Total pagado', p.total ? fmtAmt(p.total) : '—'],
+      ['Referencia Wompi', p.ref],
+    ];
+    clientBody = `Hola ${p.nombre},\n\n¡Bienvenido/a al club! Tu membresía Ponglife fue activada.\n\n${buildEmailBody(lines)}\n\nCoordinaremos la entrega de tu camiseta.`;
+    clubBody   = `Nueva membresía confirmada:\n\n${buildEmailBody(lines)}`;
+
+  } else if (section === 'pongterapia') {
+    clientSubject = '✅ Inscripción a PongTerapia confirmada — Ponglife';
+    clubSubject   = `🧠 Nueva inscripción PongTerapia — ${p.nombre}`;
+    const lines = [
+      ['Nombre', p.nombre],
+      ['Email', p.email],
+      ['Documento', p.doc || '—'],
+      ['Teléfono', p.tel || '—'],
+      ['Edad', p.edad || '—'],
+      ['Sede', p.sede || '—'],
+      ['Modalidad', p.modalidad || '—'],
+      ['Condición/Motivo', p.condicion || '—'],
+      ['Total pagado', p.total ? fmtAmt(p.total) : '—'],
+      ['Referencia Wompi', p.ref],
+    ];
+    clientBody = `Hola ${p.nombre},\n\nTu inscripción a PongTerapia fue confirmada.\n\n${buildEmailBody(lines)}\n\n¡Nos pondremos en contacto para coordinar los detalles!`;
+    clubBody   = `Nueva inscripción PongTerapia:\n\n${buildEmailBody(lines)}`;
+  }
+
+  // Enviar al cliente y al club en paralelo
+  await Promise.all([
+    p.email ? sendEmail(p.email, clientSubject, clientBody) : Promise.resolve(),
+    sendEmail(PONGLIFE_EMAIL, clubSubject, clubBody),
+  ]);
+}
+
+async function confirmarPagado(section) {
+  // Show spinner on the confirm button
+  const btnMap = { turno: 'esperaTurno', curso: 'esperaCurso', membresia: 'esperaMem', pongterapia: 'esperaPT' };
+  const espera = document.getElementById(btnMap[section]);
+  const btns = espera ? espera.querySelectorAll('.btn-confirmar-pago') : [];
+  btns.forEach(b => { b.disabled = true; b.textContent = '⏳ Enviando...'; });
+
+  // Enrich pendingPayment with extra form fields
+  const p = { ...pendingPayment };
+  if (section === 'turno') {
+    p.tipo    = document.getElementById('p-tipo') ? document.getElementById('p-tipo').textContent : '—';
+    p.mesa    = document.getElementById('mesaSelBadge') ? document.getElementById('mesaSelBadge').textContent : '—';
+    p.fecha   = document.getElementById('p-fecha') ? document.getElementById('p-fecha').textContent : '—';
+    p.turnos  = document.getElementById('p-turnos') ? document.getElementById('p-turnos').textContent : '—';
+    p.horas   = document.getElementById('p-horas') ? document.getElementById('p-horas').textContent : '—';
+  } else if (section === 'curso') {
+    p.doc     = document.getElementById('c-doc') ? document.getElementById('c-doc').value : '—';
+    p.tel     = document.getElementById('c-tel') ? document.getElementById('c-tel').value : '—';
+    p.sede    = document.getElementById('c-sede') ? document.getElementById('c-sede').value : '—';
+    p.condicion = document.getElementById('res-condicion') ? document.getElementById('res-condicion').textContent : '—';
+    p.curso   = document.getElementById('res-curso') ? document.getElementById('res-curso').textContent : '—';
+  } else if (section === 'membresia') {
+    p.doc     = document.getElementById('m-doc') ? document.getElementById('m-doc').value : '—';
+    p.tel     = document.getElementById('m-tel') ? document.getElementById('m-tel').value : '—';
+    p.talla   = document.getElementById('m-talla') ? document.getElementById('m-talla').value : '—';
+    p.opcion  = document.getElementById('m-nombre-res') ? document.getElementById('m-nombre-res').textContent : '—';
+  } else if (section === 'pongterapia') {
+    p.doc       = document.getElementById('pt-doc') ? document.getElementById('pt-doc').value : '—';
+    p.tel       = document.getElementById('pt-tel') ? document.getElementById('pt-tel').value : '—';
+    p.edad      = document.getElementById('pt-edad') ? document.getElementById('pt-edad').value : '—';
+    p.sede      = document.getElementById('pt-sede') ? document.getElementById('pt-sede').value : '—';
+    p.condicion = document.getElementById('pt-condicion') ? document.getElementById('pt-condicion').value : '—';
+    p.modalidad = document.getElementById('pt-res-modal') ? document.getElementById('pt-res-modal').textContent : '—';
+  }
+
+  await sendConfirmationEmails(section, p);
+
+  // Show success
+  if (section === 'turno') {
+    espera.classList.remove('show');
+    const desc = document.getElementById('successTurnoDesc');
+    desc.textContent = 'Reserva confirmada. Total: ' + (p.total ? fmtAmt(p.total) : '—') + ' · Ref: ' + p.ref + '. Se envió confirmación a tu email.';
+    document.getElementById('successTurno').classList.add('show');
+  } else if (section === 'curso') {
+    espera.classList.remove('show');
+    document.getElementById('successCurso').classList.add('show');
+  } else if (section === 'membresia') {
+    espera.classList.remove('show');
+    document.getElementById('successMem').classList.add('show');
+  } else if (section === 'pongterapia') {
+    espera.classList.remove('show');
+    document.getElementById('successPT').classList.add('show');
+  }
+
+  pendingPayment = {};
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+// ── INIT ──
+renderCal();
+</script>
+</body>
+</html>
